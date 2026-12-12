@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=MeTube
+GenericName=Video library
+Comment=Watch, organise and download your YouTube videos offline
+Exec=metube
+Icon=metube
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=youtube;yt-dlp;video;library;rss;invidious;
+StartupWMClass=metube

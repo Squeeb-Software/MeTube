@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.0 — 2026-12-12
+
+A full rewrite as a native Linux desktop app, replacing the Python web server and browser front end.
+
+- **Native GTK3 app in Rust:** one binary, installed from a `.deb` with a menu entry and icon. It starts instantly and scans 1,500 videos in under half a second.
+- **mpv player built into the window:** every codec plays, including HEVC (which browsers couldn't play), with hardware decoding. It has mpv's on-screen controls and keys, resume, autoplay of the next video, fullscreen with F or a double-click, and automatic subtitles.
+- **Everything from v1 carries over:** libraries, folders with friendly names, channels, your own playlists and folder playlists, search, multi-select, moving videos, tidy up and archive, metadata fetch, downloads with error explanations and smart retries, and YouTube and Invidious feeds.
+- **Data import:** your MeTube 1 `data/` folder can be imported. Libraries → Import from MeTube 1, or `metube --import-v1 DIR`.
+- **New:** an "Up next" sidebar, Ctrl+V to download a copied link, and right-click menus on videos (go to channel or folder, open the containing folder, copy the link, archive).
+
 ## v1.0.0 — 2026-12-02
 
 First release.

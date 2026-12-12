@@ -1,0 +1,31 @@
+* { font-family: Roboto, "Noto Sans", "DejaVu Sans", Arial, sans-serif; }
+/* YouTube-style dark palette (skipped with --system-theme). */
+window.mt-window, .mt-window stack, .mt-window scrolledwindow, .mt-window viewport { background-color: #0f0f0f; color: #f1f1f1; }
+.mt-topbar { background-color: #0f0f0f; border-bottom: 1px solid #272727; }
+.mt-sidebar, .mt-sidebar list, .mt-sidebar row, .mt-sidebar viewport { background-color: #0f0f0f; color: #f1f1f1; }
+.mt-sidebar row:hover { background-color: #272727; }
+.mt-sidebar row:selected { background-color: #272727; color: #fff; }
+.mt-sidebar row:selected label { font-weight: 700; }
+.mt-dim { color: #aaaaaa; opacity: 1; }
+.mt-card:hover { background-color: #1f1f1f; }
+.mt-panel { background-color: #1a1a1a; }
+.mt-row:hover { background-color: #1f1f1f; }
+list { background-color: #181818; color: #f1f1f1; }
+list row:selected { background-color: #3f3f3f; color: #fff; }
+entry, .mt-search { background-color: #121212; color: #f1f1f1; border: 1px solid #303030; border-radius: 20px; box-shadow: none; }
+entry:focus { border-color: #1c62b9; }
+button { background-image: none; background-color: #272727; color: #f1f1f1; border: none; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-color: #3f3f3f; }
+button:disabled { background-color: #1c1c1c; color: #717171; }
+button.mt-flat { background-color: transparent; }
+button.mt-flat:hover { background-color: #272727; }
+checkbutton check, radiobutton radio { background-color: #121212; border-color: #555; }
+checkbutton check:checked { background-color: #3ea6ff; color: #0f0f0f; }
+combobox button { background-color: #272727; }
+menu, .menu, popover { background-color: #282828; color: #f1f1f1; }
+menuitem:hover { background-color: #3f3f3f; }
+dialog, messagedialog, dialog box, filechooser { background-color: #212121; color: #f1f1f1; }
+textview, textview text { background-color: #121212; color: #f1f1f1; }
+paned separator { background-color: #272727; }
+expander title { color: #f1f1f1; }
+link, *:link { color: #3ea6ff; }
