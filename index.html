@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeTube APT repository</title>
+<style>
+body{background:#0f0f0f;color:#f1f1f1;font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 20px}
+h1{font-size:28px;margin-bottom:4px}a{color:#3ea6ff}p.dim{color:#aaa;margin-top:0}
+pre{background:#1a1a1a;border:1px solid #272727;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px}
+code{font-family:ui-monospace,monospace}
+</style></head><body>
+<h1>MeTube</h1>
+<p class="dim">A native Linux desktop app for your offline YouTube library: browse, play, organise and download.</p>
+<h2>Install with apt (Debian 13 / amd64)</h2>
+<pre><code>sudo curl -fsSLo /usr/share/keyrings/metube-archive-keyring.gpg https://librelifecode.github.io/MeTube/metube-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/metube-archive-keyring.gpg] https://librelifecode.github.io/MeTube stable main" | sudo tee /etc/apt/sources.list.d/metube.list
+sudo apt update
+sudo apt install metube</code></pre>
+<p>Updates then arrive with your normal <code>sudo apt upgrade</code>. For downloads, also install a current yt-dlp: <code>pipx install "yt-dlp[default]"</code>.</p>
+<p>Signing key fingerprint: <code>0045 4F19 07EF 4B56 41E3  A49F A44C CE99 08CC 8030</code></p>
+<p>Source code, releases and the <code>.deb</code> files: <a href="https://github.com/librelifecode/MeTube">github.com/librelifecode/MeTube</a></p>
+</body></html>
