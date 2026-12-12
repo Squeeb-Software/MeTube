@@ -3,6 +3,7 @@ name = "metube"
 version = "2.0.0"
 edition = "2021"
 description = "Offline library, organiser and downloader for YouTube videos"
+license = "GPL-3.0-or-later"
 authors = ["ambrose"]
 
 [dependencies]

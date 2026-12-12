@@ -94,3 +94,7 @@ git tag -a v2.1.0 -m "MeTube v2.1.0" && git push origin main v2.1.0
 The workflow builds the `.deb` on Debian 13, attaches it to the GitHub release and publishes it to the APT repository (the `gh-pages` branch, signed with the `APT_SIGNING_KEY` secret).
 
 Embedding mpv in the window needs an X11 session (XFCE, MATE, Cinnamon and others). On Wayland, videos play in a separate mpv window.
+
+## Licence
+
+MeTube is free software, released under the [GNU General Public License v3.0 or later](LICENSE).
