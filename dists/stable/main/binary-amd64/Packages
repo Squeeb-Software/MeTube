@@ -1,0 +1,27 @@
+Package: metube
+Architecture: amd64
+Version: 2.0.0
+Priority: optional
+Section: video
+Maintainer: ambrose <364239721+librelifecode@users.noreply.github.com>
+Installed-Size: 8420
+Depends: libc6 (>= 2.39), libcairo2 (>= 1.2.4), libgcc-s1 (>= 4.2), libgdk-pixbuf-2.0-0 (>= 2.31.1), libglib2.0-0t64 (>= 2.54.0), libgtk-3-0t64 (>= 3.21.5), mpv, ffmpeg
+Recommends: pipx
+Suggests: deno
+Filename: pool/main/m/metube/metube_2.0.0_amd64.deb
+Size: 2496240
+MD5sum: c18e1243f2b69f4a833e3da6b030a24f
+SHA1: c8df781e382812bd03d0ecae0268ea9384e3ab8e
+SHA256: 98b4f8034670b48b7f8a983a6c983d3bb9a3d96e4e2500bf2ca69dac619a8e69
+SHA512: e5ca53ebf45afa6bd07f126904320bf881b6c9add65c0dcf938c28efb0c40362d01c91d20d9a400cdabf9f150b1e6eca8d5a59adf3f53dfdf4382048ee836ac9
+Homepage: https://github.com/librelifecode/MeTube
+Description: offline library, organiser and downloader for YouTube videos
+ MeTube shows the videos you downloaded with yt-dlp as a YouTube-style
+ library: folders, channels, playlists, search, resume where you left off,
+ and a player (mpv) built into the window. It can download new videos and
+ playlists with yt-dlp, explain and retry failed downloads, follow YouTube
+ and Invidious RSS feeds, and tidy up leftovers and duplicates.
+ .
+ yt-dlp itself is best installed with pipx (pipx install "yt-dlp[default]"),
+ because Debian's yt-dlp package is usually too old for YouTube.
+

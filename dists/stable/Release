@@ -1,0 +1,20 @@
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Sat, 12 Dec 2026 21:51:16 +0000
+Description: MeTube packages
+Label: MeTube
+Origin: MeTube
+Suite: stable
+MD5Sum:
+ c566e85855a455d67253c5752799b61b             1371 main/binary-amd64/Packages
+ 7a332a10bce9f1f049b3b622d6d43b00              857 main/binary-amd64/Packages.gz
+SHA1:
+ 87559bda8622a3b32381303c1d9bfe849df92944             1371 main/binary-amd64/Packages
+ 2e49ec50739ebbb9bfa085489c3907800300c7f4              857 main/binary-amd64/Packages.gz
+SHA256:
+ f6454600e6d6b46d76949442a5d9009ba6367a5c01a9f804557714d8316b62ac             1371 main/binary-amd64/Packages
+ 38c9a3d2d8b15d28ec27ab3dc7aaad1fc0ec49cc3d4553c89b0d0e0144873cc4              857 main/binary-amd64/Packages.gz
+SHA512:
+ 0cf832819f47805b38a2abfdc5146fa9eda1dc586f74744cc8f12295fe5fcd064f37335af631b3484d7eb1006e312344d9e56ea3dc2855c5cedb649f0ec64941             1371 main/binary-amd64/Packages
+ 10fc9862df262eca972739fcee483643203ebc09930108e990139ac3d4f24c37ea2283f85e997029d16f85841106385c625aec1afc006256962bfe6b6de73e36              857 main/binary-amd64/Packages.gz
