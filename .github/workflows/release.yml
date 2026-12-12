@@ -1,0 +1,118 @@
+name: Build and release
+
+# Push a tag like v2.1.0 (matching the version in Cargo.toml) to build the .deb,
+# attach it to the GitHub release and publish it to the APT repository on GitHub Pages.
+# "Run workflow" by hand builds a branch (downloadable artifact), or re-publishes an existing tag.
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and publish (e.g. v2.0.0). Leave empty to just build."
+        required: false
+
+permissions:
+  contents: write
+
+env:
+  REF: ${{ inputs.tag || github.ref }}
+  PUBLISH: ${{ (github.ref_type == 'tag' || inputs.tag) && 'true' || 'false' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Build on Debian 13 so the package's library versions match Debian.
+    container: debian:trixie
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git build-essential pkg-config libgtk-3-dev dpkg-dev
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+      - name: Install Rust
+        run: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-trixie-${{ hashFiles('Cargo.lock') }}
+      - name: Check the tag matches Cargo.toml
+        if: env.PUBLISH == 'true'
+        run: |
+          TAG="${REF#refs/tags/}"
+          VER="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          [ "$TAG" = "$VER" ] || { echo "Tag $TAG doesn't match Cargo.toml version $VER"; exit 1; }
+      - name: Test
+        run: . "$HOME/.cargo/env" && cargo test --release
+      - name: Build .deb
+        run: . "$HOME/.cargo/env" && rm -f target/*.deb && ./packaging/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: target/*.deb
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref_type == 'tag' || inputs.tag)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+          path: dist
+      - name: Attach to the GitHub release
+        run: |
+          TAG="${REF#refs/tags/}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.deb --clobber
+          else
+            sed -n "/^## $TAG/,/^## v/p" CHANGELOG.md | sed '1d;$d' > notes.md
+            gh release create "$TAG" dist/*.deb --title "MeTube $TAG" --notes-file notes.md --verify-tag
+          fi
+
+  apt:
+    needs: release
+    runs-on: ubuntu-latest
+    concurrency: apt-repo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: repo
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+          path: dist
+      - name: Update the APT repository
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          sudo apt-get install -y --no-install-recommends apt-utils
+          echo "$APT_SIGNING_KEY" | gpg --batch --import
+          export SIGNING_KEY=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
+          ./src/packaging/update-apt-repo.sh repo dist/*.deb
+      - name: Publish
+        working-directory: repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish ${REF#refs/tags/}" || echo "nothing to publish"
+          git push

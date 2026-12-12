@@ -4,11 +4,17 @@ A native Linux desktop app (GTK3, written in Rust) for the YouTube videos you've
 
 ## Install
 
+On Debian 13 (amd64), add the MeTube APT repository so updates arrive with `apt upgrade`:
+
 ```sh
-sudo apt install ./metube_2.0.0_amd64.deb
+sudo curl -fsSLo /usr/share/keyrings/metube-archive-keyring.gpg https://librelifecode.github.io/MeTube/metube-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/metube-archive-keyring.gpg] https://librelifecode.github.io/MeTube stable main" | sudo tee /etc/apt/sources.list.d/metube.list
+sudo apt update && sudo apt install metube
 ```
 
-This pulls in `mpv` (the player) and `ffmpeg` (thumbnails and merging). For downloads, install a current yt-dlp. Debian's own yt-dlp package is usually too old for YouTube:
+Or download the `.deb` from [Releases](https://github.com/librelifecode/MeTube/releases) and run `sudo apt install ./metube_*_amd64.deb`.
+
+Either way, this pulls in `mpv` (the player) and `ffmpeg` (thumbnails and merging). For downloads, install a current yt-dlp. Debian's own yt-dlp package is usually too old for YouTube:
 
 ```sh
 sudo apt install pipx && pipx install "yt-dlp[default]"
@@ -78,5 +84,13 @@ cargo build --release          # target/release/metube
 cargo test                     # unit tests
 cargo test -- --ignored        # also a real yt-dlp download (needs internet)
 ```
+
+Releases are built by GitHub Actions: bump `version` in `Cargo.toml`, add a CHANGELOG entry, then push a tag:
+
+```sh
+git tag -a v2.1.0 -m "MeTube v2.1.0" && git push origin main v2.1.0
+```
+
+The workflow builds the `.deb` on Debian 13, attaches it to the GitHub release and publishes it to the APT repository (the `gh-pages` branch, signed with the `APT_SIGNING_KEY` secret).
 
 Embedding mpv in the window needs an X11 session (XFCE, MATE, Cinnamon and others). On Wayland, videos play in a separate mpv window.
