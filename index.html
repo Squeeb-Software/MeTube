@@ -1,20 +1,244 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MeTube APT repository</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeTube: your YouTube library, offline, on Linux</title>
+<meta name="description" content="MeTube is a native Linux desktop app for the YouTube videos you've downloaded: browse them like YouTube, play them with mpv, organise, download and follow feeds. No server, no browser.">
+<meta property="og:title" content="MeTube">
+<meta property="og:description" content="Your YouTube library, offline, on your Linux desktop.">
+<meta property="og:image" content="https://librelifecode.github.io/MeTube/assets/home.webp">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <style>
-body{background:#0f0f0f;color:#f1f1f1;font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 20px}
-h1{font-size:28px;margin-bottom:4px}a{color:#3ea6ff}p.dim{color:#aaa;margin-top:0}
-pre{background:#1a1a1a;border:1px solid #272727;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px}
-code{font-family:ui-monospace,monospace}
-</style></head><body>
-<h1>MeTube</h1>
-<p class="dim">A native Linux desktop app for your offline YouTube library: browse, play, organise and download.</p>
-<h2>Install with apt (Debian 13 / amd64)</h2>
-<pre><code>sudo curl -fsSLo /usr/share/keyrings/metube-archive-keyring.gpg https://librelifecode.github.io/MeTube/metube-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/metube-archive-keyring.gpg] https://librelifecode.github.io/MeTube stable main" | sudo tee /etc/apt/sources.list.d/metube.list
-sudo apt update
-sudo apt install metube</code></pre>
-<p>Updates then arrive with your normal <code>sudo apt upgrade</code>. For downloads, also install a current yt-dlp: <code>pipx install "yt-dlp[default]"</code>.</p>
-<p>Signing key fingerprint: <code>0045 4F19 07EF 4B56 41E3  A49F A44C CE99 08CC 8030</code></p>
-<p>Source code, releases and the <code>.deb</code> files: <a href="https://github.com/librelifecode/MeTube">github.com/librelifecode/MeTube</a></p>
-</body></html>
+:root{
+  --bg:#0f0f0f; --panel:#181818; --panel2:#212121; --line:#2a2a2a;
+  --text:#f1f1f1; --dim:#aaaaaa; --red:#ff0033; --red2:#cc0029; --blue:#3ea6ff;
+  --mono:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* top bar, echoing the app's own */
+header.top{position:sticky;top:0;z-index:10;background:rgba(15,15,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:800;font-size:21px;letter-spacing:-.5px}
+.brand img{width:30px;height:30px}
+.brand:hover{text-decoration:none}
+nav.links{margin-left:auto;display:flex;gap:6px}
+nav.links a{color:var(--text);padding:7px 14px;border-radius:18px;font-size:14px;font-weight:500}
+nav.links a:hover{background:#272727;text-decoration:none}
+
+/* hero */
+.hero{padding:72px 0 40px;text-align:center}
+.hero h1{font-size:clamp(34px,5.4vw,58px);line-height:1.08;letter-spacing:-1.5px;margin:0 auto 18px;max-width:860px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p.lead{font-size:clamp(17px,2vw,20px);color:var(--dim);max-width:720px;margin:0 auto 30px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;border-radius:24px;font-weight:600;font-size:15px;color:var(--text);background:#272727;border:0;cursor:pointer}
+.btn:hover{background:#3a3a3a;text-decoration:none}
+.btn.red{background:var(--red)}
+.btn.red:hover{background:var(--red2)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.meta{margin-top:16px;color:var(--dim);font-size:13.5px}
+
+/* screenshot frames */
+.shot{margin:46px auto 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02);background:#000}
+.shot .bar{height:30px;background:#1c1c1c;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid var(--line)}
+.shot .bar i{width:11px;height:11px;border-radius:50%;background:#3a3a3a;display:block}
+.shot .bar span{margin:0 auto;color:#8a8a8a;font-size:12px;transform:translateX(-24px)}
+.shot img{display:block;width:100%;height:auto}
+
+/* sections */
+section{padding:72px 0;border-top:1px solid #1a1a1a}
+h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.8px;margin:0 0 10px;font-weight:800}
+p.sub{color:var(--dim);margin:0 0 36px;max-width:720px;font-size:17px}
+
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px}
+.feature .ic{width:40px;height:40px;border-radius:10px;background:#2a0a10;display:grid;place-items:center;margin-bottom:14px}
+.feature .ic svg{width:22px;height:22px;fill:var(--red)}
+.feature h3{margin:0 0 6px;font-size:17px}
+.feature p{margin:0;color:var(--dim);font-size:14.5px}
+
+.tour{display:grid;gap:56px}
+.tour .row{display:grid;grid-template-columns:1fr 1.55fr;gap:40px;align-items:center}
+.tour .row.flip{grid-template-columns:1.55fr 1fr}
+.tour .row.flip .text{order:2}
+.tour .text h3{font-size:24px;margin:0 0 10px;letter-spacing:-.4px}
+.tour .text p{color:var(--dim);margin:0 0 10px}
+.tour .shot{margin:0}
+.tour .shot.narrow{width:100%;max-width:420px;justify-self:center}
+
+/* install */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{margin:0 0 4px;font-size:18px}
+.card p{color:var(--dim);margin:0 0 14px;font-size:14.5px}
+.code{position:relative;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.code pre{margin:0;padding:40px 16px 14px;scrollbar-color:#3a3a3a #0b0b0b;overflow-x:auto;font:13px/1.6 var(--mono);color:#e6e6e6;white-space:pre}
+.code .copy{position:absolute;top:8px;right:8px;background:#272727;color:var(--text);border:0;border-radius:8px;font-size:12px;padding:5px 10px;cursor:pointer;opacity:.85}
+.code .copy:hover{opacity:1;background:#3a3a3a}
+.code pre .c{color:#7a7a7a}
+.note{color:var(--dim);font-size:14px;margin-top:14px}
+.note code,.card code,.tour code{font-family:var(--mono);font-size:.9em;background:#222;padding:1px 6px;border-radius:5px}
+.fpr{font-family:var(--mono);font-size:13px;color:#cfcfcf;word-spacing:2px}
+
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 24px;margin-top:8px}
+.keys div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #1f1f1f;font-size:14.5px}
+.keys kbd{font:12.5px var(--mono);background:#222;border:1px solid #333;border-bottom-width:2px;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.keys span{color:var(--dim)}
+
+footer{border-top:1px solid #1a1a1a;padding:34px 0 50px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer .brand{font-size:16px}
+footer .brand img{width:22px;height:22px}
+footer .sp{margin-left:auto}
+
+@media (max-width:820px){
+  nav.links a.hide-s{display:none}
+  .tour .row,.tour .row.flip{grid-template-columns:1fr;gap:20px}
+  .tour .row.flip .text{order:0}
+  .hero{padding-top:48px}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="assets/logo.svg" alt="">MeTube</a>
+  <nav class="links">
+    <a href="#features" class="hide-s">Features</a>
+    <a href="#tour" class="hide-s">Tour</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/librelifecode/MeTube">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <h1>Your YouTube library, <em>offline</em>, on your Linux desktop.</h1>
+  <p class="lead">MeTube turns the folders of videos you've saved with yt-dlp into a library that feels like YouTube. Browse it, play it, organise it and add to it. It's one native app, with no server and no browser tab.</p>
+  <div class="cta">
+    <a class="btn red" href="#install"><svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>Install with apt</a>
+    <a class="btn" href="https://github.com/librelifecode/MeTube/releases/latest"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h3.84v6h5.66V9h3.84L12 2z" transform="rotate(180 12 12)"/></svg>Download .deb</a>
+    <a class="btn" href="https://github.com/librelifecode/MeTube"><svg viewBox="0 0 24 24"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>Source code</a>
+  </div>
+  <div class="meta">Free and open source · Rust + GTK3 · Debian 13 (amd64) · plays everything mpv plays</div>
+
+  <div class="shot"><div class="bar"><i></i><i></i><i></i><span>MeTube</span></div>
+    <img src="assets/home.webp" width="1400" height="900" alt="MeTube's home page: Continue watching and Recently added rows of video thumbnails, with a sidebar of Home, All videos, Folders, Channels, Playlists, Feeds, Downloads, Libraries and Tidy up.">
+  </div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2>Everything stays on your drive</h2>
+  <p class="sub">Point MeTube at the folders where your videos live. It reads what yt-dlp saved next to each file (titles, channels, upload dates, descriptions and thumbnails) and builds the library from that. Your files are only touched when you ask.</p>
+  <div class="features">
+    <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+      <h3>A real player, built in</h3><p>mpv plays inside the window, so HEVC, AV1, VP9 and MKV all just work, with hardware decoding. It resumes where you left off, autoplays what's next, and shows subtitles automatically.</p></div>
+    <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></div>
+      <h3>Folders, channels, playlists</h3><p>Browse by folder (with friendly names), by channel, or through your own playlists, which never move a file. Playlists you downloaded show up on their own.</p></div>
+    <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg></div>
+      <h3>Downloads that explain themselves</h3><p>Paste a video, playlist or channel link and pick a folder. When YouTube pushes back, MeTube tells you why in plain words and retries a smarter way.</p></div>
+    <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6.18 15.64a2.18 2.18 0 1 1 0 4.36 2.18 2.18 0 0 1 0-4.36zM4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg></div>
+      <h3>Feeds without an account</h3><p>Follow YouTube channels and playlists through their RSS feeds, or bring your Invidious subscriptions. New videos appear, ready to download.</p></div>
+    <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 14 15.5l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></div>
+      <h3>Instant search, any size</h3><p>A library of 1,500 videos scans in under half a second. Search titles, channels, tags and descriptions as you type.</p></div>
+    <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14V4zM6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12z"/></svg></div>
+      <h3>Tidy up, safely</h3><p>Finds half-finished downloads, duplicates and empty folders, and fills in missing titles. Archiving moves files aside and never deletes them.</p></div>
+  </div>
+</div></section>
+
+<section id="tour"><div class="wrap">
+  <h2>A quick tour</h2>
+  <p class="sub">The demo library in these screenshots is made up. Yours will look like your own collection.</p>
+  <div class="tour">
+    <div class="row">
+      <div class="text"><h3>Watch without leaving the window</h3>
+        <p>Pick a video and it plays right there: mpv's controls and keyboard shortcuts, your saved position, and an "Up next" list from the same folder, playlist or search.</p>
+        <p>Double-click or press <code>F</code> for fullscreen. Press <code>Esc</code> to go back.</p></div>
+      <div class="shot"><div class="bar"><i></i><i></i><i></i><span>MeTube — Watch</span></div>
+        <img src="assets/watch.webp" width="1400" height="770" loading="lazy" alt="The watch page: a video playing in the window, with buttons for its channel, folder, Mark watched, Save, Move, Fullscreen and YouTube, and an Up next list on the right."></div>
+    </div>
+    <div class="row flip">
+      <div class="text"><h3>Every channel, at a glance</h3>
+        <p>Channels are worked out from yt-dlp's info files, so even videos scattered across folders come together under the channel that made them.</p></div>
+      <div class="shot"><div class="bar"><i></i><i></i><i></i><span>MeTube — Channels</span></div>
+        <img src="assets/channels.webp" width="1400" height="900" loading="lazy" alt="The Channels page: a grid of channel thumbnails with video counts."></div>
+    </div>
+    <div class="row">
+      <div class="text"><h3>Playlists that don't move files</h3>
+        <p>Make a watch list, reorder it, play it in order or shuffled. Playlists you downloaded with yt-dlp are listed too, straight from their folders.</p></div>
+      <div class="shot"><div class="bar"><i></i><i></i><i></i><span>MeTube — Playlists</span></div>
+        <img src="assets/playlists.webp" width="1400" height="900" loading="lazy" alt="The Playlists page, showing your own playlists and playlists from downloads."></div>
+    </div>
+    <div class="row flip">
+      <div class="text"><h3>Download straight into the right folder</h3>
+        <p>Copy a link and press <code>Ctrl+V</code> anywhere in MeTube. Choose a folder, quality and subtitles. If a download fails, you get the reason and a one-click retry, with your browser's cookies if YouTube wants proof you're human.</p>
+        <p>yt-dlp out of date? Update it from the same dialog.</p></div>
+      <div class="shot narrow"><div class="bar"><i></i><i></i><i></i><span>Download</span></div>
+        <img src="assets/download.webp" width="640" height="779" loading="lazy" alt="The Download dialog: a link field, a folder picker, quality and cookie options, and subtitle and info-file checkboxes."></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Install</h2>
+  <p class="sub">MeTube is packaged for Debian 13 "trixie" on 64-bit PCs. It pulls in mpv and ffmpeg automatically.</p>
+  <div class="steps">
+    <div class="card">
+      <h3>From the MeTube APT repository</h3>
+      <p>Recommended: new versions then arrive with your normal system updates.</p>
+      <div class="code"><button class="copy">Copy</button><pre>sudo curl -fsSLo /usr/share/keyrings/metube-archive-keyring.gpg \
+  https://librelifecode.github.io/MeTube/metube-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/metube-archive-keyring.gpg] https://librelifecode.github.io/MeTube stable main" \
+  | sudo tee /etc/apt/sources.list.d/metube.list
+sudo apt update &amp;&amp; sudo apt install metube</pre></div>
+      <p class="note">Signing key fingerprint:<br><span class="fpr">0045 4F19 07EF 4B56 41E3 A49F A44C CE99 08CC 8030</span></p>
+    </div>
+    <div class="card">
+      <h3>Or grab the .deb</h3>
+      <p>Download the latest <code>metube_*_amd64.deb</code> from <a href="https://github.com/librelifecode/MeTube/releases/latest">Releases</a>, then:</p>
+      <div class="code"><button class="copy">Copy</button><pre>sudo apt install ./metube_*_amd64.deb</pre></div>
+      <h3 style="margin-top:22px">Then add yt-dlp</h3>
+      <p>Needed for downloads and feeds. Debian's own package is usually too old for YouTube, so use pipx:</p>
+      <div class="code"><button class="copy">Copy</button><pre>sudo apt install pipx &amp;&amp; pipx install "yt-dlp[default]"</pre></div>
+    </div>
+  </div>
+  <p class="note">Start MeTube from your applications menu, then add the folder your videos live in. On X11 desktops (XFCE, MATE, Cinnamon…) the player sits inside the window; on Wayland it opens in its own mpv window.</p>
+
+  <h3 style="margin:44px 0 6px;font-size:20px">Handy keys</h3>
+  <div class="keys">
+    <div><span>Search</span><kbd>Ctrl+F</kbd></div>
+    <div><span>Download copied link</span><kbd>Ctrl+V</kbd></div>
+    <div><span>Back</span><kbd>Alt+←</kbd></div>
+    <div><span>Rescan</span><kbd>F5</kbd></div>
+    <div><span>Pause</span><kbd>Space</kbd></div>
+    <div><span>Seek 5 s / 1 min</span><kbd>← → / ↑ ↓</kbd></div>
+    <div><span>Fullscreen</span><kbd>F</kbd></div>
+    <div><span>Next video</span><kbd>Shift+N</kbd></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a class="brand" href="#"><img src="assets/logo.svg" alt="">MeTube</a>
+  <a href="https://github.com/librelifecode/MeTube">Source</a>
+  <a href="https://github.com/librelifecode/MeTube/releases">Releases</a>
+  <a href="https://github.com/librelifecode/MeTube/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/librelifecode/MeTube/issues">Report a problem</a>
+  <span class="sp">Not affiliated with YouTube or Google.</span>
+</div></footer>
+
+<script>
+document.querySelectorAll('.code .copy').forEach(b => b.addEventListener('click', () => {
+  const t = b.nextElementSibling.innerText.replace(/\\\n\s*/g, '');
+  navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); });
+}));
+</script>
+</body>
+</html>
