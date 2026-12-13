@@ -7,12 +7,12 @@ A native Linux desktop app (GTK3, written in Rust) for the YouTube videos you've
 On Debian 13 (amd64), add the MeTube APT repository so updates arrive with `apt upgrade`:
 
 ```sh
-sudo curl -fsSLo /usr/share/keyrings/metube-archive-keyring.gpg https://librelifecode.github.io/MeTube/metube-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/metube-archive-keyring.gpg] https://librelifecode.github.io/MeTube stable main" | sudo tee /etc/apt/sources.list.d/metube.list
+sudo curl -fsSLo /usr/share/keyrings/metube-archive-keyring.gpg https://squeeb-software.github.io/MeTube/metube-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/metube-archive-keyring.gpg] https://squeeb-software.github.io/MeTube stable main" | sudo tee /etc/apt/sources.list.d/metube.list
 sudo apt update && sudo apt install metube
 ```
 
-Or download the `.deb` from [Releases](https://github.com/librelifecode/MeTube/releases) and run `sudo apt install ./metube_*_amd64.deb`.
+Or download the `.deb` from [Releases](https://github.com/Squeeb-Software/MeTube/releases) and run `sudo apt install ./metube_*_amd64.deb`.
 
 Either way, this pulls in `mpv` (the player) and `ffmpeg` (thumbnails and merging). For downloads, install a current yt-dlp. Debian's own yt-dlp package is usually too old for YouTube:
 

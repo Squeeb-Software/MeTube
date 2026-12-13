@@ -14,7 +14,7 @@ install -Dm644 README.md "$ROOT/usr/share/doc/metube/README.md"
 cat > "$ROOT/usr/share/doc/metube/copyright" <<COPYRIGHT
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: MeTube
-Source: https://github.com/librelifecode/MeTube
+Source: https://github.com/Squeeb-Software/MeTube
 
 Files: *
 Copyright: 2026 ambrose
@@ -48,7 +48,7 @@ Recommends: pipx
 Suggests: deno
 Section: video
 Priority: optional
-Homepage: https://github.com/librelifecode/MeTube
+Homepage: https://github.com/Squeeb-Software/MeTube
 Description: offline library, organiser and downloader for YouTube videos
  MeTube shows the videos you downloaded with yt-dlp as a YouTube-style
  library: folders, channels, playlists, search, resume where you left off,
